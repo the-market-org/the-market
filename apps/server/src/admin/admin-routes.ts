@@ -50,8 +50,8 @@ export function composeAdminRoutes(input: { registry: ModuleRegistry; capabiliti
   const route = (method: Route["method"], path: string, handle: Route["handleRequest"]): Route => ({ method, path, tenantScoped: true, handleRequest: handle });
   const signInForms = input.emailSignIn === undefined ? SIGN_IN_FORM : EMAIL_FORM + (input.allowLocalHttp ? SIGN_IN_FORM.replace("<h1>Sign in</h1>", "<h2>Or with a token</h2>") : "");
   const showSignIn = (status: number, mainHtml: string) => replyPage({ status, html: renderAdminPage({ title: "Sign in", mainHtml, signedIn: false }) });
-  const signInWith = async (request: RouteRequest, token: string, refused: string): Promise<HttpReply> => {
-    const accepted = ownOrigin(request) && (await input.matches({ authorization: `Bearer ${token}`, tenantId: request.tenantId }));
+  const signInWith = async (request: RouteRequest, token: string, refused: string, fromLink = false): Promise<HttpReply> => {
+    const accepted = (fromLink || ownOrigin(request)) && (await input.matches({ authorization: `Bearer ${token}`, tenantId: request.tenantId }));
     const cookie = () => buildSessionCookie({ token, maxAgeSeconds: sessionSecondsFor({ token, nowSeconds: Math.floor(input.readNow() / 1000), read: readSessionSeconds }), secure });
     return accepted
       ? replyPage({ status: 303, html: "", headers: { location: "/admin", "set-cookie": cookie() } })
@@ -97,6 +97,9 @@ export function composeAdminRoutes(input: { registry: ModuleRegistry; capabiliti
     ],
   });
   const tokenRoute = input.emailSignIn === undefined || input.allowLocalHttp ? [route("POST", "/admin/sign-in", signIn)] : [];
+  // Local demo only: a one-click link carrying a merchant token. Off in production (plain HTTP not allowed).
+  // A GET carries no Origin, which is acceptable only here, and the token still has to belong to this store.
+  const linkRoute = input.allowLocalHttp ? [route("GET", "/admin/sign-in/link", (request) => signInWith(request, String(request.queryValues.token ?? ""), "That link is not for this store's merchant.", true))] : [];
   const codeRoutes = input.emailSignIn === undefined ? [] : emailRoutes(input.emailSignIn);
-  return [route("GET", "/admin/sign-in", async () => showSignIn(200, signInForms)), ...tokenRoute, ...codeRoutes, ...signedInRoutes];
+  return [route("GET", "/admin/sign-in", async () => showSignIn(200, signInForms)), ...tokenRoute, ...linkRoute, ...codeRoutes, ...signedInRoutes];
 }
