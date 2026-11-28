@@ -19,6 +19,7 @@
     "@the-market/payment": "workspace:*",
     "@the-market/sockets": "workspace:*",
     "@the-market/theme-engine": "workspace:*",
+    "@vercel/functions": "3.12.0",
     "hono": "4.13.18"
   }
 }
