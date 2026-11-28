@@ -68,3 +68,12 @@
   - The owner chooses the store domain and checks Vercel's terms on commercial use.
   - Supabase's connection mode for per-request code is checked in Supabase's docs.
   - Then the hosting plan, with diagrams.
+
+## Later the same day: localhost first, Vercel set aside
+- **What happened:** while the agent service's PostgreSQL store list was being written for Vercel, the owner asked to stop using Vercel altogether, and to make the demo run on localhost first, to evaluate it before going further. The loop was stopped, and the unfinished PostgreSQL work was discarded; it was never committed.
+- **Key changes:**
+  - In `_context.md`, the Vercel decision and the commercial-use question are replaced by the localhost decision.
+  - Open Vercel work, left for the owner to close or keep: the plans the-market#164, factory#11 and commerce-agent#20, and the-market#165, which only matters on Vercel. The-market#166 (sign-in by emailed code) works locally too.
+- **Artifacts:**
+  - [D] The demo runs on localhost first, for the owner to evaluate before any hosting; Vercel is set aside — invalidates when the owner decides to host [critical] [2026-11-28]
+- **Next steps:** a short plan for a smooth local demo, for the owner's approval.
