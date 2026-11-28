@@ -1,4 +1,5 @@
 /** Entry point: reads the environment, builds the server and starts listening. */
+import { buildAuthSender, buildEmailSignIn, readAuthProblem } from "./admin/admin-email-code.ts";
 import { serve } from "@hono/node-server";
 import { lookup } from "node:dns/promises";
 import { request as httpRequest } from "node:http";
@@ -33,6 +34,7 @@ const app = await composeServer({
   capabilities,
   merchantToken,
   platformToken: process.env.PLATFORM_TOKEN ?? "",
+  emailSignIn: process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY ? buildEmailSignIn({ supabaseUrl: process.env.SUPABASE_URL, send: buildAuthSender({ publishableKey: process.env.SUPABASE_PUBLISHABLE_KEY, fetchJson: fetch }), readProblem: readAuthProblem }) : undefined,
   identity: sockets.identity,
   identityEnabled: sockets.identityEnabled,
   allowLocalHttp,
