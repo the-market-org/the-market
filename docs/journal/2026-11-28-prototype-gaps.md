@@ -77,3 +77,13 @@
 - **Artifacts:**
   - [D] The demo runs on localhost first, for the owner to evaluate before any hosting; Vercel is set aside — invalidates when the owner decides to host [critical] [2026-11-28]
 - **Next steps:** a short plan for a smooth local demo, for the owner's approval.
+- **Outline proposed to the owner for the local demo:**
+  1. One command starts the tenant app, the publisher, the agent service and its events endpoint, from the existing `.env` files.
+  2. A sign-up page on the publisher, with `*.localhost` addresses and the first pages built from the client's sentence.
+  3. A one-click, local-only merchant sign-in link.
+  4. The agent answering merchant messages with change sets.
+  5. A README walkthrough of the whole demo.
+
+  CrewAI stays, since nothing on this Mac limits size.
+- **Artifacts:**
+  - [I] The demo can't yet be evaluated by the owner alone: starting it took three servers by hand, stores by `curl`, tokens by script, and approvals through the merchant screen's routes rather than the browser — invalidates once the one-command local demo exists [high] [2026-11-28]
