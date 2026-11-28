@@ -53,9 +53,11 @@ export function composeAdminRoutes(input: { registry: ModuleRegistry; capabiliti
   const signInWith = async (request: RouteRequest, token: string, refused: string, fromLink = false): Promise<HttpReply> => {
     const accepted = (fromLink || ownOrigin(request)) && (await input.matches({ authorization: `Bearer ${token}`, tenantId: request.tenantId }));
     const cookie = () => buildSessionCookie({ token, maxAgeSeconds: sessionSecondsFor({ token, nowSeconds: Math.floor(input.readNow() / 1000), read: readSessionSeconds }), secure });
-    return accepted
-      ? replyPage({ status: 303, html: "", headers: { location: "/admin", "set-cookie": cookie() } })
-      : showSignIn(401, `<p>${escapeHtml(refused)}</p>${signInForms}`);
+    // A link opened from another site can't use a redirect: the browser holds back a SameSite=Strict cookie on the
+    // redirect that ends a cross-site click. A page that moves on to /admin itself starts a same-site request.
+    const continuePage = '<meta http-equiv="refresh" content="0;url=/admin"><p><a href="/admin">Continue to your store</a></p>';
+    const signedIn = fromLink ? replyPage({ status: 200, html: renderAdminPage({ title: "Signed in", mainHtml: continuePage, signedIn: false }), headers: { "set-cookie": cookie() } }) : replyPage({ status: 303, html: "", headers: { location: "/admin", "set-cookie": cookie() } });
+    return accepted ? signedIn : showSignIn(401, `<p>${escapeHtml(refused)}</p>${signInForms}`);
   };
   const signIn = (request: RouteRequest) => signInWith(request, String(new URLSearchParams(request.bodyText).get("token") ?? ""), "That token is not accepted for this store.");
   const emailRoutes = (emailSignIn: EmailSignIn): Route[] => [

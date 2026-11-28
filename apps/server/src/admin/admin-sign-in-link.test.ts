@@ -24,10 +24,11 @@ test("in production the link route doesn't exist", async () => {
   assert.equal((await openLink({ allowLocalHttp: false, token: "token-for-a" })).status, 404);
 });
 
-test("locally, this store's merchant token signs in with the usual session cookie", async () => {
+test("locally, this store's merchant token signs in with the usual session cookie, then moves on to /admin itself", async () => {
   const reply = await openLink({ allowLocalHttp: true, token: "token-for-a" });
-  assert.equal(reply.status, 303);
-  assert.equal(reply.location, "/admin");
+  assert.equal(reply.status, 200, "a page, not a redirect: a SameSite=Strict cookie is held back on a cross-site redirect");
+  assert.match(reply.html, /<meta http-equiv="refresh" content="0;url=\/admin">/);
+  assert.ok(!reply.html.includes("token-for-a"));
   assert.match(reply.cookie, /^merchant_session=token-for-a; Path=\/admin; HttpOnly; SameSite=Strict/);
 });
 

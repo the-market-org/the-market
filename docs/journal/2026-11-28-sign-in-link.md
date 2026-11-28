@@ -9,3 +9,11 @@
   - `pnpm test` gives 316 pass and 0 fail. The typecheck passes.
 - **Artifacts:** none new. The plan's [D] holds.
 - **Next steps:** the agent builds the first pages from the brief (commerce-agent#21, task 1).
+
+## Later the same day: the link in a real browser
+- **What happened:** in the first full local demo run, the link opened from the publisher's page (`localhost:4100`) set the cookie, but ended on the sign-in page. Opening `/admin` afterwards worked.
+- **Cause:** the session cookie is `SameSite=Strict`, and a browser holds such a cookie back on the redirect that ends a cross-site click.
+- **Key changes:** a link sign-in now answers 200 with the cookie and a page that moves on to `/admin` itself (`meta refresh` and a link). The forms keep their 303.
+- **Checks:** the link test expects the page, with no token in it. `pnpm test` passes.
+- **Artifacts:**
+  - [E] A sign-in reached by a cross-site link lost its `SameSite=Strict` cookie on the redirect. fix: reply with a page that navigates on its own [medium] [2026-11-28]
