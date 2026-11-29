@@ -10,7 +10,8 @@ import type { RequestFunction } from "./apps/app-transport.ts";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { composeModules } from "./compose-modules.ts";
 import { composeSockets } from "./compose-sockets.ts";
-import { composeEventDelivery, postWithFetch } from "./events/compose-events.ts";
+import { waitUntil } from "@vercel/functions";
+import { buildFetchPoster, composeEventDelivery, readDeliveryTimeout } from "./events/compose-events.ts";
 import { composeServer } from "./compose.ts";
 
 const port = Number(process.env.PORT ?? 3000);
@@ -19,7 +20,10 @@ if (databaseUrl === undefined) {
   throw new Error("DATABASE_URL is not set. Add it to .env in the repository root.");
 }
 const { registry, capabilities, subscribeEvent } = await composeModules({ databaseUrl, environment: process.env });
-composeEventDelivery({ registry, subscribeEvent, post: postWithFetch, readNow: Date.now, writeLine: (line) => console.log(line) });
+const post = buildFetchPoster({ timeoutMs: readDeliveryTimeout(process.env.EVENT_DELIVERY_TIMEOUT_MS), send: fetch });
+// On Vercel a function may end after its reply, so delivery is kept alive with waitUntil; elsewhere it simply runs.
+const keepAlive = process.env.VERCEL === "1" ? waitUntil : (work: Promise<unknown>) => void work;
+composeEventDelivery({ registry, subscribeEvent, post, readNow: Date.now, writeLine: (line) => console.log(line), keepAlive });
 const merchantToken = process.env.MERCHANT_TOKEN ?? "";
 const allowLocalHttp = process.env.NODE_ENV !== "production";
 const sockets = composeSockets({
