@@ -2,6 +2,7 @@
  * Composition root of the server: wires the routes to the loaded modules.
  * It takes the module registry and capabilities as input, so tests can pass fakes.
  */
+import type { EmailSignIn } from "./admin/admin-email-code.ts";
 import { resolveService } from "@the-market/core";
 import type { CapabilityRegistry, ModuleRegistry } from "@the-market/core";
 import type { PaymentProvider } from "@the-market/payment";
@@ -48,6 +49,8 @@ export async function composeServer(input: {
   appAccess?: AppAccess;
   /** The token a publisher uses on /api/platform/ routes; without it those routes are not mounted. */
   platformToken?: string;
+  /** Merchant sign-in by emailed code, when SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are set. */
+  emailSignIn?: EmailSignIn;
 }): Promise<Hono> {
   const resolveTenantService = resolveService({
     registry: input.registry,
@@ -108,7 +111,7 @@ export async function composeServer(input: {
       composeAgentCardRoute({ registry: input.registry }),
       ...composeShopperRoutes({ registry: input.registry, paymentProvider: input.paymentProvider, cookieAttributes }),
       ...guardMerchantRoutes({ routes: merchantRoutes, enabled: merchantEnabled, matches: matchesRequest }),
-      ...(merchantEnabled ? composeAdminRoutes({ registry: input.registry, capabilities: input.capabilities, matches: matchesRequest, allowLocalHttp: input.allowLocalHttp === true, readNow: Date.now }) : []),
+      ...(merchantEnabled ? composeAdminRoutes({ registry: input.registry, capabilities: input.capabilities, matches: matchesRequest, allowLocalHttp: input.allowLocalHttp === true, readNow: Date.now, emailSignIn: input.emailSignIn }) : []),
       ...guardPlatformRoutes({ routes: [...composePlatformRoutes({ registry: input.registry }), ...composePlatformConnectionRoutes({ registry: input.registry, allowLocalHttp: input.allowLocalHttp === true })], platformToken: input.platformToken ?? "", matches: matchesPlatformToken }),
       ...composeAgentRoutes({
         enabled: input.identityEnabled,
